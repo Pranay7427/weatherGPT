@@ -13,7 +13,7 @@ Weather and climate information is traditionally fragmented across disparate ins
 - **Inadequate Multi-Model Transparency:** Most apps display single-source data without communicating forecast uncertainty or model discrepancies.
 
 ### 1.2 Objective & Solution
-**WeatherGPT** is an intelligent, multi-sector conversational AI platform that democratizes meteorological science. It synthesizes real-time surface observations, multi-model numerical weather predictions (NWP: GFS, ECMWF, ICON, WRF), disaster early warnings (WMO CAP / IMD 4-stage alerts), and 30-year climate reanalysis into an actionable, voice-enabled, multilingual conversational interface.
+**WeatherGPT** is a modern weather intelligence dashboard and conversational AI platform that democratizes meteorological science. It synthesizes real-time surface observations, multi-model numerical weather predictions (NWP: GFS, ECMWF, ICON, WRF), live disaster early warnings (NDMA SACHET CAP, IMD thresholds & news RSS), interactive keyless radar maps, and live Copernicus ERA5 climate reanalysis (1995–2026) into an actionable, voice-enabled, multilingual interface.
 
 ---
 
@@ -22,28 +22,29 @@ Weather and climate information is traditionally fragmented across disparate ins
 ```
                                ┌──────────────────────────────────────────────┐
                                │             CLIENT LAYER (PWA)               │
-                               │  - Responsive Glassmorphism Web Interface    │
-                               │  - Web Speech STT / TTS Voice Engine         │
-                               │  - Leaflet GIS Doppler Radar (RainViewer)    │
-                               │  - Chart.js Multi-Model Meteorological Visuals│
+                               │  - Dark/Light Modern Weather Dashboard       │
+                               │  - Sidebar + Mobile Bottom Navigation        │
+                               │  - Web Speech STT/TTS (Headphone, Pause/Send)│
+                               │  - Leaflet GIS Radar (Esri/OSM + RainViewer) │
+                               │  - Chart.js Hourly, NWP & ERA5 Climate Charts│
                                └──────────────────────┬───────────────────────┘
                                                       │ REST / WebSockets
                                                       ▼
                                ┌──────────────────────────────────────────────┐
                                │           FASTAPI BACKEND CORE               │
-                               │  - Async ASGI Server (Uvicorn)               │
-                               │  - Geo-Spatial Caching (TTL: 300s)           │
+                               │  - Async ASGI Server (Uvicorn / Vercel)      │
+                               │  - In-Memory TTL Caching (300s / 3600s)      │
                                │  - WebSocket Real-Time Alert Broadcaster     │
                                └──────────────────────┬───────────────────────┘
                                                       │
                        ┌──────────────────────────────┼──────────────────────────────┐
                        ▼                              ▼                              ▼
           ┌─────────────────────────┐   ┌───────────────────────────┐  ┌─────────────────────────┐
-          │  DATA INGESTION ENGINE  │   │     NWP ENSEMBLE ENGINE   │  │   SECTOR DECISION DSS   │
-          │  - Open-Meteo Surface   │   │  - NOAA GFS (13 km)       │  │  - Kisan / Agriculture  │
+          │  DATA INGESTION ENGINE  │   │     NWP ENSEMBLE ENGINE   │  │   CONVERSATIONAL & DSS  │
+          │  - Open-Meteo Surface   │   │  - NOAA GFS (13 km)       │  │  - Agriculture (Kisan)  │
           │  - European & US AQI    │   │  - ECMWF IFS (9 km)       │  │  - Aviation (METAR/TAF) │
-          │  - IMD/CAP Alert Feeds  │   │  - DWD ICON (13 km)       │  │  - Marine & Fisheries   │
-          │  - ERA5 Historical Data │   │  - Downscaled WRF (3 km)  │  │  - Urban Heat & Floods  │
+          │  - NDMA SACHET & IMD RSS│   │  - DWD ICON (13 km)       │  │  - Marine & Fisheries   │
+          │  - ERA5 (1991–2026)     │   │  - Downscaled WRF (3 km)  │  │  - Urban Heat & Floods  │
           └────────────┬────────────┘   └─────────────┬─────────────┘  └────────────┬────────────┘
                        └──────────────────────────────┼─────────────────────────────┘
                                                       ▼
@@ -64,14 +65,15 @@ Weather and climate information is traditionally fragmented across disparate ins
 
 | Layer | Technology | Key Role |
 | :--- | :--- | :--- |
-| **Backend Framework** | Python 3.11+ / FastAPI | High-throughput asynchronous REST APIs & WebSockets |
-| **Server Engine** | Uvicorn (ASGI) | Multi-worker concurrent event loop |
+| **Backend Framework** | Python 3.12+ / FastAPI | High-throughput asynchronous REST APIs & WebSockets |
+| **Server Engine** | Uvicorn (ASGI) / Vercel | Production serverless & local ASGI execution |
 | **Primary AI Engine** | WeatherNLUEngine (Built-in) | Instant heuristic and domain-specific meteorological logic |
 | **Generative AI** | Google Gemini (v1beta REST) | Deep conversational reasoning with multi-model fallback |
-| **Meteorological APIs**| Open-Meteo, WMO, ECMWF, GFS | Global high-resolution forecasting and 30-year reanalysis |
-| **Frontend UI** | HTML5, Vanilla CSS, JS (ES6+) | Glassmorphic design, zero heavy frontend framework dependencies |
-| **Mapping & Radar** | Leaflet.js & RainViewer API | Real-time animated Doppler weather radar tiles |
-| **Voice Interface** | Web Speech API (STT & TTS) | Hands-free access in English, Hindi, and regional languages |
+| **Meteorological APIs**| Open-Meteo, ECMWF, GFS, ERA5 | Live forecasting and 1991–2026 historical reanalysis |
+| **Alert & News Feeds** | NDMA SACHET CAP & IMD RSS | Real-time official warnings and cited news bulletins |
+| **Frontend UI** | HTML5, Vanilla CSS, JS (ES6+) | Dark (`#080F1C`) & Light theme glassmorphic dashboard |
+| **Mapping & Radar** | Leaflet, Esri/OSM & RainViewer| Keyless dark/light maps with animated Doppler radar & wind HUD |
+| **Voice Interface** | Web Speech API + AudioContext | Headphone mic selection, Pause/Resume/Submit STT & TTS |
 | **Mobile Standard** | Progressive Web App (PWA) | Installable on iOS/Android, offline service worker caching |
 
 ---
@@ -103,21 +105,12 @@ $$\text{Consensus Mean } \mu = \frac{1}{N}\sum_{i=1}^N T_i \quad , \quad \text{M
 
 $$\text{Forecast Confidence (\%)} = \max\left(50\% \,,\, 100\% - (\sigma \times 18)\right)$$
 
-### 3.3 Sector-Specific Decision Support Systems (DSS)
-- **🌾 Agriculture (Kisan Mitra):**
-  - Delta-T ($\Delta T = T_{\text{dry}} - T_{\text{wet}}$) evaluation for pesticide droplet survival.
-  - Temperature-Humidity Index (THI) for livestock heat-stress warnings.
-  - Crop sowing feasibility with seasonal timing checks (e.g., advising against late rice sowing in North India).
-- **✈️ Aviation:**
-  - Automated METAR & TAF report generation.
-  - Flight category classification: **VFR**, **MVFR**, **IFR**, **LIFR**.
-  - Crosswind component computation against runway azimuth.
-- **🚢 Maritime & Coastal:**
-  - Significant wave height ($H_s$), swell interval, Douglas Sea State index.
-  - Small craft warnings and fishing clearance criteria.
-- **🏙️ Smart Cities:**
-  - Urban Heat Island (UHI) index.
-  - Urban inundation risk score based on rainfall intensity vs. urban drainage capacities.
+### 3.3 Sector-Specific Decision Support & Future Scope
+WeatherGPT's backend advisory engine and conversational NLU support sector queries directly inside **AI Assistant** and `/api/advisory`, while the dedicated **Sector Intelligence** UI section is currently reserved as **Future Scope** for expanded multi-stakeholder workflows:
+- **🌾 Agriculture (Kisan Mitra):** Delta-T droplet survival, livestock THI, crop sowing & spray advisories.
+- **✈️ Aviation:** Automated METAR & TAF generation, VFR/MVFR/IFR/LIFR flight rules, runway crosswind calculation.
+- **🚢 Maritime & Coastal:** Significant wave height ($H_s$), swell interval, Douglas Sea State, small craft advisories.
+- **🏙️ Smart Cities:** Urban Heat Island (UHI) index and drainage inundation risk scoring.
 
 ---
 
@@ -167,33 +160,33 @@ Use this outline for live project demonstrations, pitch decks, or viva examinati
   - Automatically derives a quantitative Forecast Confidence Score (%).
 - *Speaker Note:* "Instead of guessing which weather forecast to trust, WeatherGPT quantifies the agreement between the world's leading weather supercomputers."
 
-### Slide 7: Sector Decision Support in Action
+### Slide 7: Live Alerts, Weather Maps & Climate Analytics
 - **Bullet Points:**
-  - **Kisan Module:** Irrigation advice, pest threats, spray drift prevention.
-  - **Aviation Module:** ICAO METAR, TAF, crosswind calculation, flight rules (VFR/IFR).
-  - **Maritime Module:** Wave height, Douglas Sea State, small vessel advisories.
-  - **Lifestyle Module:** Picnic suitability, umbrella necessity, outdoor exercise AQI safety.
-- *Speaker Note:* "Every answer is actionable. We don't just say 'it will rain'; we tell the user what precautions are necessary."
+  - **Alerts & Warnings:** Local CAP/IMD thresholds paired with live NDMA SACHET and IMD news bulletins with source citations.
+  - **Weather Maps:** Keyless Esri Dark Gray / OpenStreetMap base maps with animated RainViewer radar, wind vector HUD, and alert zones.
+  - **Climate Analytics:** Live Copernicus ERA5 reanalysis (1995–2026) against the 1991–2020 WMO baseline.
+  - **Sector Intelligence:** Dedicated tab showcased as Future Scope while AI Assistant handles farming, aviation, and travel queries.
+- *Speaker Note:* "Every insight is verifiable—from live NDMA SACHET alert links to 1995–2026 Copernicus ERA5 warming trends."
 
 ### Slide 8: Accessibility & UI/UX Design
 - **Bullet Points:**
-  - Glassmorphic modern interface with Light / Dark theme toggles.
-  - Dynamic animated weather backgrounds matching live atmospheric conditions.
-  - Web Speech voice input and spoken output for rural and low-literacy users.
-  - Installable PWA for Android, iOS, and desktop without an app store download.
-- *Speaker Note:* "Accessibility was a core design priority. Farmers in rural areas can tap the microphone and speak in their native tongue."
+  - Modern Weather Intelligence Dashboard (`#080F1C` / `#111D30`) with Dark default & Light theme support.
+  - Desktop sidebar + mobile bottom navigation, Sunrise/Sunset/UV card, and inline Ask WeatherGPT widget.
+  - Web Speech voice input with headphone/Bluetooth mic selection, **Pause / Resume**, **Submit**, and spoken TTS output.
+  - Installable PWA for Android, iOS, and desktop.
+- *Speaker Note:* "Accessibility was a core design priority. Users can speak in 8 Indian languages, pause mid-sentence, or listen to advisories hands-free."
 
 ### Slide 9: Verification, Testing & Performance
 - **Bullet Points:**
-  - 100% pass rate across automated test suites (`tests/test_api.py`, `tests/test_chat.py`).
-  - Sub-second average API response times.
-  - Zero GPU requirement — runs on lightweight cloud containers or single-board computers (Raspberry Pi).
-- *Speaker Note:* "The entire platform was thoroughly verified using automated test pipelines covering endpoint integrity, intent detection, and multilingual rendering."
+  - 17/17 passing unit tests across `tests/test_weather.py`, `tests/test_nwp.py`, `tests/test_advisories.py`, and `tests/test_chat.py`.
+  - Live Vercel production deployment (`https://weathergpt-olive-gamma.vercel.app`).
+  - Zero GPU requirement — runs on serverless containers or lightweight local servers.
+- *Speaker Note:* "The entire platform is verified with automated unit tests covering weather ingestion, NWP consensus, advisories, and multilingual NLU."
 
 ### Slide 10: Future Roadmap & Conclusion
 - **Bullet Points:**
+  - Full expansion of the **Sector Intelligence** dedicated multi-stakeholder module.
   - Integration with IoT ground weather stations and LoRaWAN soil moisture probes.
-  - Satellite SAR soil moisture mapping integration.
   - WhatsApp and SMS gateway integration for offline disaster dissemination.
 - *Speaker Note:* "WeatherGPT bridges the gap between atmospheric science and daily decision-making. Thank you, and I welcome your questions."
 
@@ -203,12 +196,12 @@ Use this outline for live project demonstrations, pitch decks, or viva examinati
 
 | Step | Action | What to Say / Demonstrate |
 | :---: | :--- | :--- |
-| **1** | Open `http://localhost:8000` | "This is WeatherGPT. The header showcases live digital time, geolocation detection, and a theme switcher. The background dynamically reflects local conditions." |
-| **2** | Ask a Farming Question | Type or speak: *"Should I farm rice in Bilaspur?"*<br>Show the direct verdict, seasonal check, water requirements, and temperature analysis. |
-| **3** | Ask a Lifestyle Question | Type: *"Is it suitable to plan a picnic tomorrow?"*<br>Highlight the verdict, rain probability %, comfort temperature, and recommended hours. |
-| **4** | Switch Tabs: NWP Ensemble | Navigate to **NWP Models** tab.<br>Demonstrate the chart comparing NOAA GFS vs ECMWF vs ICON, and show the Forecast Confidence Score. |
-| **5** | Switch Tabs: Radar & Alerts | Navigate to **Live Radar** tab.<br>Show real-time Doppler radar tiles powered by RainViewer, followed by the active IMD alerts feed. |
-| **6** | Switch Language & Voice | Switch language to **हिन्दी (Hindi)** and click the microphone.<br>Ask: *"क्या आज छाता लेकर जाना चाहिए?"*<br>Show the Hindi response and audio playback. |
+| **1** | Open **Overview** (`https://weathergpt-olive-gamma.vercel.app`) | "This is WeatherGPT. Overview immediately answers current conditions, Sunrise/Sunset/UV, 24-hour trajectory, 7-day range bars, and quick AI guidance." |
+| **2** | Ask in **Ask WeatherGPT** / **AI Assistant** | Type or speak: *"Should I farm rice in Indore?"* or *"Will it rain tomorrow?"*<br>Show the direct grounded verdict and source badge. |
+| **3** | Switch to **Weather Maps** | Show the keyless Esri Dark Gray / OSM map with animated RainViewer Doppler radar, wind compass HUD, and alert zone ring. |
+| **4** | Switch to **Forecast Models** | Demonstrate NOAA GFS vs ECMWF IFS vs DWD ICON vs WRF with shaded divergence bands, Temperature/Precipitation toggle, and Confidence Score. |
+| **5** | Switch to **Alerts & Warnings** & **Climate Analytics** | Show local CAP alerts + live NDMA SACHET / IMD news bulletins with source links, followed by 1995–2026 ERA5 climate anomalies. |
+| **6** | Switch Language & Voice Controls | Switch language to **हिन्दी (Hindi)**, select mic, demonstrate **Pause / Resume** and **Submit**, and play the Hindi TTS audio response. |
 
 ---
 

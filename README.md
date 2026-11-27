@@ -30,22 +30,20 @@ WeatherGPT is an intelligent meteorological conversational platform engineered t
 
 2. **Conversational AI Query Understanding Engine:**
    - Intent classifier recognizing agricultural inquiries, aviation briefings, maritime conditions, early warnings, climate trends, and general forecasts.
-   - Grounded Dual-Core AI Architecture: Instant zero-latency built-in meteorological reasoning engine + optional Gemini 2.5 Flash cloud adapter.
+   - Grounded Dual-Core AI Architecture: Instant zero-latency built-in meteorological reasoning engine + optional Gemini 3.6 Flash cloud adapter.
 
 3. **Numerical Weather Prediction (NWP) Multi-Model Comparison:**
    - Direct integration comparing **NOAA GFS (13 km)**, **ECMWF IFS (9 km)**, **DWD ICON (13 km)**, and downscaled **Mesoscale WRF (3 km)**.
-   - Computes multi-model ensemble consensus mean, inter-model spread (standard deviation), and synoptic forecast confidence percentage.
+   - Computes multi-model ensemble consensus mean, min–max divergence envelope, temperature & precipitation differences, and synoptic forecast confidence percentage.
 
-4. **Extreme Weather Alerts & Early Warning Dissemination:**
-   - Conforms to the standard **Common Alerting Protocol (CAP - ITU/WMO)** and **IMD 4-Stage Warning System** (Red, Orange, Yellow, Green).
-   - Real-time early warnings for Cyclones, Heatwaves, Cloudbursts/Urban Floods, Severe Thunderstorms, and Toxic Smog emergencies.
-   - WebSocket streaming channel (`/ws/alerts`) for instant notification pushes.
+4. **Extreme Weather Alerts & Live National Bulletins:**
+   - Local station evaluation conforming to the **Common Alerting Protocol (CAP - ITU/WMO)** and **IMD 4-Stage Warning System** (Red, Orange, Yellow, Green).
+   - Live **National Weather Bulletins** aggregated from **NDMA SACHET (CAP)** and **IMD weather news RSS** with publisher source citations and direct external links.
+   - WebSocket streaming channel (`/ws/alerts`) for real-time alert notifications.
 
-5. **Sector-Specific Decision Support Systems:**
-   - **🌾 Agriculture & Farmers:** Precision crop-weather advisories for Wheat, Rice/Paddy, Cotton, Mustard, and Vegetables covering irrigation holds, pesticide spray windows, pest/disease risk, and livestock thermal humidity comfort (THI).
-   - **✈️ Aviation:** Automated METAR and TAF generation, flight categories (VFR, MVFR, IFR, LIFR), runway crosswind calculation, and convective hazard warnings.
-   - **🚢 Maritime & Fishermen:** Coastal Douglas sea state, significant wave height ($H_s$), swell periods, wind knots, and fishing vessel safety clearance.
-   - **🏙️ Smart Cities:** Urban Heat Island (UHI) intensity index, drainage inundation risk, and outdoor labor safety thresholds.
+5. **Sector Intelligence (Future Scope UI + Conversational AI Support):**
+   - The dedicated **Sector Intelligence** dashboard tab is marked as **Future Scope** in the web UI.
+   - Conversational AI and backend advisory APIs (`/api/advisory`) remain active for **Agriculture**, **Aviation (METAR/TAF)**, **Maritime & Coastal**, and **Smart Cities** queries.
 
 6. **Multilingual Indian Language Support:**
    - Complete localized UI and conversational response generation across 8 languages:
@@ -58,13 +56,13 @@ WeatherGPT is an intelligent meteorological conversational platform engineered t
      - ગુજરાતી (Gujarati)
      - ಕನ್ನಡ (Kannada)
 
-7. **Voice-Enabled Rural Accessibility:**
-   - Speech-to-Text (STT) voice querying with dialect recognition (`hi-IN`, `bn-IN`, `te-IN`, etc.).
-   - Text-to-Speech (TTS) audio response playback for farmers and rural accessibility.
+7. **Voice-Enabled Accessibility (Headphone & Mobile Ready):**
+   - Speech-to-Text (STT) voice querying (`hi-IN`, `bn-IN`, `te-IN`, `en-IN`, etc.) with microphone device selector, Bluetooth/headphone warmup, **Pause / Resume**, **Submit** controls, and single-submit sentence debouncing.
+   - Text-to-Speech (TTS) audio response playback with automatic voice selection and toggle control.
 
-8. **Interactive GIS Radar & Climate Analytics:**
-   - Interactive Leaflet map featuring real-time RainViewer Doppler precipitation radar tiles with timeline animation.
-   - 30-year climate reanalysis (1995–2024), decadal warming rates, and extreme heat day frequency analysis.
+8. **Interactive Weather Maps & Live 2026 Climate Analytics:**
+   - Map-first Leaflet GIS workspace using keyless **Esri World Dark Gray** (dark mode) / **OpenStreetMap** (light mode) base tiles, **RainViewer** Doppler precipitation radar timeline animation, live wind vector HUD, and alert zone overlays.
+   - Live **Copernicus ERA5 Reanalysis (1995–2026)** computed against the **1991–2020 WMO baseline** for decadal warming rates, seasonal-adjusted 2026 temperature anomalies, and extreme heat day (>40°C) tracking.
 
 ---
 
@@ -76,20 +74,20 @@ WeatherGPT is an intelligent meteorological conversational platform engineered t
                Voice (STT) / Text Question
                             │
                             ▼
-               WeatherGPT Modern Web UI
-    (Glassmorphic, Responsive, Leaflet Radar, Chart.js)
-                            │
-                  REST / WebSocket Protocol
-                            │
-                            ▼
-          FastAPI Backend & WeatherGPT Agent Core
-                            │
-              Understands User Intent & Sector
-                            │
-         ┌──────────────────┼──────────────────┐
-         ▼                  ▼                  ▼
-    Weather API         Alert Engine      Climate Archive
- (Open-Meteo / WMO)   (CAP / IMD feeds)  (ERA5 Reanalysis)
+               WeatherGPT Modern Weather Dashboard
+  (Dark/Light Glassmorphism, Sidebar Nav, Leaflet Radar, Chart.js)
+                             │
+                   REST / WebSocket Protocol
+                             │
+                             ▼
+           FastAPI Backend & WeatherGPT Agent Core
+                             │
+               Understands User Intent & Sector
+                             │
+          ┌──────────────────┼──────────────────┐
+          ▼                  ▼                  ▼
+     Weather API       Alert & News Feed   Climate Archive
+  (Open-Meteo / WMO)  (NDMA SACHET / IMD) (Copernicus ERA5 1991-2026)
          │                  │                  │
          └──────────────────┼──────────────────┘
                             │
