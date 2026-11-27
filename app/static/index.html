@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WeatherGPT | Conversational AI for Weather, Alerts & Climate Intelligence</title>
-    <meta name="description" content="AI-powered weather intelligence platform integrating NWP models, disaster early warnings, multilingual decision support for agriculture and aviation.">
-    
-    <!-- Google Fonts -->
+    <title>WeatherGPT | Modern Weather Intelligence Dashboard</title>
+    <meta name="description" content="AI-powered weather intelligence dashboard integrating live observations, NWP models, disaster warnings, radar GIS, sector intelligence, and climate analytics.">
+
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- Leaflet GIS Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
     <!-- PWA Manifest & Mobile Icons -->
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#080F1C">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,450 +26,767 @@
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <!-- Background Atmospheric Particles Canvas -->
+    <!-- Subtle Background Atmospheric Canvas -->
     <canvas id="weather-canvas"></canvas>
 
-    <div class="app-wrapper">
-        <!-- Navigation Header -->
-        <header class="navbar">
-            <div class="brand">
-                <div class="brand-icon">⚡</div>
-                <div>
-                    <h1 class="brand-title" data-i18n="app_title">WeatherGPT</h1>
-                    <p class="brand-subtitle" data-i18n="app_subtitle">Meteorological AI & Early Warning Dissemination</p>
+    <div class="app-shell">
+        <!-- Desktop Sidebar Navigation -->
+        <aside class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-brand">
+                <div class="brand-mark">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        <path d="M13 13l-2 4h4l-2 4" stroke="#FBBF24" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <div class="brand-title-row">
+                        <span class="brand-title" data-i18n="app_title">WeatherGPT</span>
+                        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+                    </div>
+                    <p class="brand-subtitle" data-i18n="app_subtitle">Weather Intelligence</p>
                 </div>
             </div>
 
-            <!-- Real-Time Live Clock Badge -->
-            <div class="nav-clock" id="nav-live-clock" title="Live Clock (Current Time)">
-                <span class="clock-live-dot"></span>
-                <span class="clock-icon">🕒</span>
-                <span id="nav-time-str">--:--:--</span>
-                <span class="nav-date-separator">•</span>
-                <span id="nav-date-str">--</span>
-            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-group-label">INTELLIGENCE</div>
+                <button class="nav-item tab-btn active" data-tab="dashboard">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="2"/><rect width="7" height="5" x="14" y="3" rx="2"/><rect width="7" height="9" x="14" y="12" rx="2"/><rect width="7" height="5" x="3" y="16" rx="2"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_dashboard">Overview</span>
+                </button>
+                <button class="nav-item tab-btn" data-tab="chat">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_chat">AI Assistant</span>
+                </button>
+                <button class="nav-item tab-btn" data-tab="radar">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_radar">Weather Maps</span>
+                </button>
 
-            <div class="nav-actions">
-                <div class="lang-selector">
-                    <select id="lang-select" aria-label="Select Language">
-                        <option value="en">English</option>
-                        <option value="hi">हिन्दी (Hindi)</option>
-                        <option value="bn">বাংলা (Bengali)</option>
-                        <option value="te">తెలుగు (Telugu)</option>
-                        <option value="ta">தமிழ் (Tamil)</option>
-                        <option value="mr">मराठी (Marathi)</option>
-                        <option value="gu">ગુજરાતી (Gujarati)</option>
-                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                    </select>
+                <div class="nav-group-label">METEOROLOGY</div>
+                <button class="nav-item tab-btn" data-tab="nwp">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_nwp">Forecast Models</span>
+                </button>
+                <button class="nav-item tab-btn" data-tab="alerts">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_alerts">Alerts &amp; Warnings</span>
+                    <span class="nav-badge" id="sidebar-alert-badge" style="display:none;">0</span>
+                </button>
+                <button class="nav-item tab-btn" data-tab="advisory">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_advisory">Sector Intelligence</span>
+                </button>
+                <button class="nav-item tab-btn" data-tab="climate">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+                    </span>
+                    <span class="nav-label" data-i18n="tab_climate">Climate Analytics</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Active Station Summary -->
+            <div class="sidebar-footer">
+                <div class="sidebar-station-card">
+                    <div class="station-card-top">
+                        <span class="station-dot"></span>
+                        <span class="station-label">ACTIVE STATION</span>
+                    </div>
+                    <div class="station-city display-current-city">New Delhi</div>
+                    <div class="station-meta">
+                        <span id="sidebar-station-temp">--°C</span>
+                        <span>•</span>
+                        <span id="sidebar-station-cond">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Column -->
+        <div class="workspace-col">
+            <!-- Top Contextual Header Bar -->
+            <header class="topbar">
+                <div class="topbar-mobile-brand">
+                    <div class="brand-mark small">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        </svg>
+                    </div>
+                    <span class="brand-title">WeatherGPT</span>
                 </div>
 
-                <button class="btn-icon" id="btn-theme-toggle" title="Toggle Light / Dark Mode">
-                    <span id="theme-icon">☀️</span> <span id="theme-text">Light</span>
-                </button>
-                <button class="btn-icon" id="btn-install-app" title="Download & Install WeatherGPT App on this Device" style="display:none;background:linear-gradient(135deg, #0284c7, #38bdf8);color:#fff;border:none;">
-                    📲 <span>Install App</span>
-                </button>
-                <button class="btn-icon" id="btn-open-phone" title="Open on Mobile Phone">
-                    📱 <span>Phone</span>
-                </button>
-                <button class="btn-icon" id="btn-open-settings" title="Settings & API Keys">
-                    ⚙️ <span data-i18n="settings">Settings</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Disaster Alert Banner / Ticker -->
-        <div class="alert-ticker-container" id="alert-banner">
-            <span class="ticker-badge">⚠️ EARLY WARNING</span>
-            <div class="ticker-content" id="alert-ticker-text">
-                Fetching real-time meteorological early warning bulletins...
-            </div>
-        </div>
-
-        <!-- Global Search Section -->
-        <section class="search-container">
-            <div class="search-bar-inner">
-                <div class="search-input-wrapper">
-                    <span class="search-icon">🔍</span>
-                    <input 
-                        type="text" 
-                        id="city-search-input" 
-                        class="search-input" 
-                        placeholder="Search Indian city or district (e.g., Delhi, Pune, Ludhiana)..." 
-                        autocomplete="off"
-                        data-i18n-placeholder="search_placeholder"
-                    />
-                    <div id="location-dropdown" class="location-dropdown"></div>
-                </div>
-                <button class="btn-locate" id="btn-locate-me" title="Use Device Location">
-                    📍 <span data-i18n="use_my_location">My GPS Location</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Tab Navigation Bar -->
-        <nav class="tabs-nav-container">
-            <div class="tabs-nav">
-                <button class="tab-btn active" data-tab="chat">
-                    💬 <span data-i18n="tab_chat">AI Weather Agent</span>
-                </button>
-                <button class="tab-btn" data-tab="dashboard">
-                    ☀️ <span data-i18n="tab_dashboard">Live Weather</span>
-                </button>
-                <button class="tab-btn" data-tab="nwp">
-                    📊 <span data-i18n="tab_nwp">NWP Models (GFS/WRF)</span>
-                </button>
-                <button class="tab-btn" data-tab="alerts">
-                    🚨 <span data-i18n="tab_alerts">Disaster Alerts</span>
-                </button>
-                <button class="tab-btn" data-tab="advisory">
-                    🌾 <span data-i18n="tab_advisory">Decision Support</span>
-                </button>
-                <button class="tab-btn" data-tab="radar">
-                    🛰️ <span data-i18n="tab_radar">Radar & GIS</span>
-                </button>
-                <button class="tab-btn" data-tab="climate">
-                    📈 <span data-i18n="tab_climate">Climate Trends</span>
-                </button>
-            </div>
-        </nav>
-
-        <!-- Main Workspace -->
-        <main class="main-content">
-
-            <!-- TAB 1: AI WEATHER AGENT CHATBOT -->
-            <section id="tab-chat" class="tab-pane active">
-                <div class="glass-card chat-container">
-                    <div class="chat-messages" id="chat-messages-container">
-                        <!-- Chat messages injected by chat.js -->
-                    </div>
-
-                    <!-- Quick suggestion prompt chips -->
-                    <div class="quick-chips-row">
-                        <button class="chip-btn" onclick="sendQuickPrompt('Whether it is suitable to plan a picnic tomorrow?')">🧺 Picnic tomorrow?</button>
-                        <button class="chip-btn" onclick="sendQuickPrompt('Will it rain tomorrow in Delhi?')">🌧️ Rain tomorrow?</button>
-                        <button class="chip-btn" onclick="sendQuickPrompt('Should I farm rice in Indore?')">🌾 Should I farm rice?</button>
-                        <button class="chip-btn" onclick="sendQuickPrompt('Aviation weather briefing for Mumbai airport')">✈️ Flight METAR/TAF</button>
-                        <button class="chip-btn" onclick="sendQuickPrompt('Any cyclone warning near Odisha coast?')">🌀 Cyclone alert</button>
-                    </div>
-
-                    <!-- Voice Listening Indicator -->
-                    <div id="voice-status-indicator" style="display:none;padding:8px 24px;background:rgba(239,68,68,0.2);align-items:center;gap:10px;">
-                        <div class="sound-wave"><span></span><span></span><span></span><span></span></div>
-                        <span style="font-size:13px;color:#fca5a5;" data-i18n="voice_listening">Listening to your voice... Speak your weather query</span>
-                    </div>
-
-                    <!-- Input bar -->
-                    <div class="chat-input-bar">
-                        <button class="btn-mic" id="btn-voice-mic" title="Voice Input (Speech-to-Text)">
-                            🎙️
-                        </button>
-                        <input 
-                            type="text" 
-                            id="chat-query-input" 
-                            class="chat-input" 
-                            placeholder="Ask anything (e.g., 'Will it rain tomorrow?', 'Crop advisory for wheat')..."
+                <!-- Search Bar -->
+                <div class="topbar-search">
+                    <div class="search-input-wrapper">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        <input
+                            type="text"
+                            id="city-search-input"
+                            class="search-input"
+                            placeholder="Search city or district (e.g., Indore, Delhi, Mumbai)..."
                             autocomplete="off"
-                            data-i18n-placeholder="chat_placeholder"
+                            data-i18n-placeholder="search_placeholder"
                         />
-                        <button class="btn-send" id="btn-send-chat" onclick="handleChatSubmit()" title="Send query">
-                            ➤
-                        </button>
+                        <div id="location-dropdown" class="location-dropdown"></div>
                     </div>
+                    <button class="btn-locate" id="btn-locate-me" title="Use Device GPS Location">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <span class="btn-locate-text" data-i18n="use_my_location">GPS</span>
+                    </button>
                 </div>
-            </section>
 
-            <!-- TAB 2: LIVE WEATHER DASHBOARD -->
-            <section id="tab-dashboard" class="tab-pane">
-                <div class="dashboard-grid">
-                    <!-- Hero Card -->
-                    <div class="glass-card weather-hero">
-                        <div>
-                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                                <div style="font-size:12px;color:#38bdf8;font-weight:700;letter-spacing:1px;text-transform:uppercase;">
-                                    📡 Real-Time Meteorological Station
+                <!-- Topbar Right Controls -->
+                <div class="topbar-actions">
+                    <div class="nav-clock" id="nav-live-clock" title="Live Clock">
+                        <span class="clock-live-dot"></span>
+                        <span id="nav-time-str">--:--</span>
+                        <span class="nav-date-separator">·</span>
+                        <span id="nav-date-str">--</span>
+                    </div>
+
+                    <div class="lang-selector">
+                        <select id="lang-select" aria-label="Select Language">
+                            <option value="en">EN</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="bn">বাংলা</option>
+                            <option value="te">తెలుగు</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="mr">मराठी</option>
+                            <option value="gu">ગુજરાતી</option>
+                            <option value="kn">ಕನ್ನಡ</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-icon" id="btn-theme-toggle" title="Toggle Dark / Light Theme">
+                        <span id="theme-icon">☀️</span>
+                        <span class="hide-sm" id="theme-text">Light</span>
+                    </button>
+
+                    <button class="btn-icon btn-install" id="btn-install-app" title="Install WeatherGPT App" style="display:none;">
+                        📲 <span class="hide-sm">Install</span>
+                    </button>
+
+                    <button class="btn-icon" id="btn-open-phone" title="Open on Mobile Phone">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                    </button>
+
+                    <button class="btn-icon" id="btn-open-settings" title="Settings &amp; API Keys">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Compact Live Early Warning Strip -->
+            <div class="alert-ticker-container" id="alert-banner" onclick="switchTab('alerts')" title="Click to view Alerts & Warnings">
+                <span class="ticker-badge" id="alert-ticker-badge">STATUS</span>
+                <div class="ticker-content" id="alert-ticker-text">
+                    Syncing live meteorological conditions...
+                </div>
+                <span class="ticker-cta">View &rarr;</span>
+            </div>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+
+                <!-- =========================================================
+                     VIEW 1: OVERVIEW (Default Homepage)
+                     ========================================================= -->
+                <section id="tab-dashboard" class="tab-pane active">
+
+                    <!-- Row 1: Hero Current Weather + Solar/UV & Key Metrics -->
+                    <div class="overview-top-grid">
+                        <!-- Apple-Weather-inspired Hero Card -->
+                        <div class="glass-card weather-hero" id="weather-hero-card">
+                            <div class="hero-main-col">
+                                <div class="hero-location-row">
+                                    <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+                                    <h1 class="hero-city display-current-city">New Delhi</h1>
+                                    <span class="atmosphere-badge" id="hero-atmosphere-badge">
+                                        <span id="hero-atmosphere-text">Clear Atmosphere</span>
+                                    </span>
                                 </div>
-                                <div class="atmosphere-badge" id="hero-atmosphere-badge" title="Dynamic Sky Atmosphere">
-                                    <span class="atm-dot"></span>
-                                    <span id="hero-atmosphere-text">Sky: Clear Atmosphere</span>
+
+                                <div class="hero-kicker" data-i18n="current_weather">CURRENT WEATHER</div>
+
+                                <div class="hero-temp-row">
+                                    <div class="hero-temp-group">
+                                        <span class="hero-temp" id="hero-temperature">28</span>
+                                        <span class="hero-deg">°</span>
+                                    </div>
+                                    <div class="hero-condition-meta">
+                                        <div class="hero-condition" id="hero-condition-text">Partly Cloudy</div>
+                                        <div class="hero-subline">
+                                            <span id="hero-feels-like">Feels like 30°</span>
+                                            <span>·</span>
+                                            <span id="hero-high-low">H:31° L:22°</span>
+                                        </div>
+                                        <div class="hero-local-time" id="hero-local-time">Station Time: --:--</div>
+                                    </div>
+                                </div>
+
+                                <!-- Primary 4 Compact Metric Pills -->
+                                <div class="hero-metrics-strip">
+                                    <div class="hero-metric-pill">
+                                        <span class="metric-pill-label" data-i18n="humidity">Humidity</span>
+                                        <span class="metric-pill-val" id="val-humidity">62%</span>
+                                    </div>
+                                    <div class="hero-metric-pill">
+                                        <span class="metric-pill-label" data-i18n="wind">Wind</span>
+                                        <span class="metric-pill-val" id="val-wind">12 km/h</span>
+                                    </div>
+                                    <div class="hero-metric-pill">
+                                        <span class="metric-pill-label" data-i18n="pressure">Pressure</span>
+                                        <span class="metric-pill-val" id="val-pressure">1012 hPa</span>
+                                    </div>
+                                    <div class="hero-metric-pill">
+                                        <span class="metric-pill-label" data-i18n="air_quality">AQI</span>
+                                        <span class="metric-pill-val" id="val-aqi">78</span>
+                                        <span class="metric-pill-sub" id="val-aqi-category">Moderate</span>
+                                    </div>
                                 </div>
                             </div>
-                            <h2 style="font-size:32px;font-weight:800;margin:6px 0;" class="display-current-city">New Delhi</h2>
-                            <div class="hero-temp-section">
-                                <span class="hero-temp" id="hero-temperature">28</span>
-                                <span class="hero-deg">°C</span>
-                            </div>
-                            <div class="hero-condition">
-                                <span id="hero-condition-text">Partly Cloudy</span>
-                            </div>
-                            <div class="hero-details-row">
-                                <span id="hero-feels-like">Feels like 29°C</span>
-                                <span>•</span>
-                                <span id="hero-local-time">🕒 Local Station Time: --:--:--</span>
+
+                            <div class="hero-visual-col">
+                                <div class="hero-weather-svg" id="hero-weather-icon" aria-hidden="true">
+                                    <!-- Crisp SVG weather icon injected by JS -->
+                                </div>
                             </div>
                         </div>
-                        <div class="hero-icon-large" id="hero-weather-icon">
-                            🌤️
+
+                        <!-- Solar, UV & Immediate Action Card -->
+                        <div class="overview-side-stack">
+                            <div class="glass-card solar-uv-card">
+                                <div class="card-header-compact">
+                                    <span class="card-title-sm">DAYLIGHT &amp; UV INDEX</span>
+                                    <span class="uv-pill" id="val-uv-badge">UV 6 · High</span>
+                                </div>
+                                <div class="solar-grid">
+                                    <div class="solar-item">
+                                        <span class="solar-label">Sunrise</span>
+                                        <span class="solar-val" id="val-sunrise">06:05</span>
+                                    </div>
+                                    <div class="solar-arc-wrap">
+                                        <div class="solar-progress-track">
+                                            <div class="solar-progress-fill" id="solar-progress-fill" style="width: 55%;"></div>
+                                            <div class="solar-sun-dot" id="solar-sun-dot" style="left: 55%;"></div>
+                                        </div>
+                                        <span class="solar-span-label" id="val-daylight-info">Daylight Cycle</span>
+                                    </div>
+                                    <div class="solar-item align-right">
+                                        <span class="solar-label">Sunset</span>
+                                        <span class="solar-val" id="val-sunset">18:32</span>
+                                    </div>
+                                </div>
+                                <div class="uv-bar-wrap">
+                                    <div class="uv-bar-header">
+                                        <span class="solar-label">Peak UV &amp; Cloud Cover</span>
+                                        <span class="solar-label" id="val-cloud-cover">Clouds: 25%</span>
+                                    </div>
+                                    <div class="uv-spectrum-bar">
+                                        <div class="uv-marker" id="uv-marker" style="left: 50%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Immediate Guidance Card ("What should I do?") -->
+                            <div class="glass-card guidance-card">
+                                <div class="card-header-compact">
+                                    <span class="card-title-sm">IMMEDIATE GUIDANCE</span>
+                                    <span class="guidance-status-dot" id="guidance-dot"></span>
+                                </div>
+                                <p class="guidance-text" id="overview-guidance-text">
+                                    Conditions are pleasant and stable. Ideal window for outdoor travel and routine field work.
+                                </p>
+                                <div class="guidance-actions">
+                                    <button class="btn-ghost-sm" onclick="switchTab('radar')">Open Radar Map</button>
+                                    <button class="btn-ghost-sm" onclick="switchTab('nwp')">Compare Models</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Key Atmospheric Metrics Grid -->
-                    <div class="metrics-grid">
-                        <div class="metric-box">
-                            <span class="metric-box-title">💧 <span data-i18n="humidity">Humidity</span></span>
-                            <span class="metric-box-val" id="val-humidity">62%</span>
-                            <span class="metric-box-sub">Dew Point: Normal</span>
+                    <!-- Row 2: 24-Hour Forecast (Strip + Interactive Chart) -->
+                    <div class="glass-card hourly-section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2 class="section-title" data-i18n="hourly_forecast">24-Hour Forecast</h2>
+                                <p class="section-subtitle">Hourly temperature trajectory &amp; precipitation probability</p>
+                            </div>
+                            <div class="segmented-control" id="hourly-view-toggle">
+                                <button class="seg-btn active" data-hourly-view="both" onclick="toggleHourlyView('both')">Combined</button>
+                                <button class="seg-btn" data-hourly-view="strip" onclick="toggleHourlyView('strip')">Cards</button>
+                                <button class="seg-btn" data-hourly-view="chart" onclick="toggleHourlyView('chart')">Chart</button>
+                            </div>
                         </div>
-                        <div class="metric-box">
-                            <span class="metric-box-title">💨 <span data-i18n="wind">Wind Speed</span></span>
-                            <span class="metric-box-val" id="val-wind">12 km/h</span>
-                            <span class="metric-box-sub">Surface Boundary Layer</span>
-                        </div>
-                        <div class="metric-box">
-                            <span class="metric-box-title">⏱️ <span data-i18n="pressure">Barometric Pressure</span></span>
-                            <span class="metric-box-val" id="val-pressure">1012 hPa</span>
-                            <span class="metric-box-sub">Mean Sea Level (MSL)</span>
-                        </div>
-                        <div class="metric-box">
-                            <span class="metric-box-title">🍃 <span data-i18n="air_quality">Air Quality (AQI)</span></span>
-                            <span class="metric-box-val" id="val-aqi">78</span>
-                            <span class="metric-box-sub" id="val-aqi-category">Moderate</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 24-Hour Forecast Line Chart -->
-                <div class="glass-card" style="margin-bottom:20px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                        <h3 style="font-size:16px;font-weight:700;" data-i18n="hourly_forecast">Hourly 24-Hour Trajectory</h3>
-                        <span style="font-size:12px;color:#94a3b8;">Temperature (°C) & Rain Probability (%)</span>
-                    </div>
-                    <div style="height:220px;position:relative;">
-                        <canvas id="hourlyChart"></canvas>
-                    </div>
-                </div>
+                        <!-- Apple-Weather-style horizontal hourly strip -->
+                        <div class="hourly-strip" id="hourly-strip-container">
+                            <!-- Populated dynamically -->
+                        </div>
 
-                <!-- 7-Day Outlook List -->
-                <div class="glass-card">
-                    <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;" data-i18n="seven_day_forecast">7-Day Meteorological Outlook</h3>
-                    <div id="daily-forecast-container">
-                        <!-- Populated dynamically -->
+                        <!-- Interactive Chart.js Trajectory -->
+                        <div class="chart-wrap-hourly" id="hourly-chart-wrapper">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- TAB 3: NWP MULTI-MODEL COMPARISON (GFS vs ECMWF vs ICON vs WRF) -->
-            <section id="tab-nwp" class="tab-pane">
-                <div class="glass-card" style="margin-bottom:20px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                    <!-- Row 3: 7-Day Forecast + Ask WeatherGPT Quick Widget -->
+                    <div class="overview-bottom-grid">
+                        <!-- 7-Day Outlook -->
+                        <div class="glass-card">
+                            <div class="section-header-row">
+                                <div>
+                                    <h2 class="section-title" data-i18n="seven_day_forecast">7-Day Forecast</h2>
+                                    <p class="section-subtitle">Daily thermal range &amp; rain likelihood</p>
+                                </div>
+                            </div>
+                            <div id="daily-forecast-container" class="daily-forecast-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Ask WeatherGPT Compact Widget -->
+                        <div class="glass-card ask-widget-card">
+                            <div class="ask-widget-header">
+                                <div class="ask-ai-orb">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="section-title">Ask WeatherGPT</h2>
+                                    <p class="section-subtitle">Your AI-powered weather assistant</p>
+                                </div>
+                            </div>
+
+                            <div class="ask-widget-input-group">
+                                <input
+                                    type="text"
+                                    id="overview-ai-input"
+                                    class="ask-widget-input"
+                                    placeholder="Will it rain tomorrow? Should I carry an umbrella?"
+                                    autocomplete="off"
+                                />
+                                <button class="btn-primary-glow" id="btn-overview-ask" onclick="submitOverviewAI()">
+                                    Ask AI
+                                </button>
+                            </div>
+
+                            <div class="ask-widget-chips">
+                                <button class="chip-btn" onclick="askFromOverview('Will it rain tomorrow? Should I carry an umbrella?')">Rain forecast</button>
+                                <button class="chip-btn" onclick="askFromOverview('Is the weather suitable for outdoor travel and commute today?')">Travel advice</button>
+                                <button class="chip-btn" onclick="askFromOverview('Give precision crop advisory for this location')">Crop advisory</button>
+                                <button class="chip-btn" onclick="askFromOverview('Are there any weather warnings or severe alerts active?')">Alert status</button>
+                            </div>
+
+                            <div class="ask-widget-preview" id="overview-ai-preview">
+                                <div class="preview-badge">LIVE GROUNDED INTELLIGENCE</div>
+                                <p class="preview-body">
+                                    Ask a question above or tap a topic chip for an instant forecast-backed answer grounded in current observations and NWP consensus.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 2: AI ASSISTANT (Dedicated Conversational Workspace)
+                     ========================================================= -->
+                <section id="tab-chat" class="tab-pane">
+                    <div class="glass-card chat-container">
+                        <!-- Assistant Context Header -->
+                        <div class="chat-header-bar">
+                            <div class="chat-header-info">
+                                <div class="ask-ai-orb small">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="chat-header-title">WeatherGPT AI Assistant</div>
+                                    <div class="chat-header-sub">
+                                        Grounded in live telemetry for <b class="display-current-city">New Delhi</b>
+                                        <span id="chat-live-context-pill">· --°C</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-ghost-sm" onclick="clearChatHistory()">New Chat</button>
+                        </div>
+
+                        <div class="chat-messages" id="chat-messages-container">
+                            <!-- Chat messages injected by chat.js -->
+                        </div>
+
+                        <!-- Quick suggestion prompt chips -->
+                        <div class="quick-chips-row">
+                            <button class="chip-btn" onclick="sendQuickPrompt('Whether it is suitable to plan a picnic tomorrow?')">Picnic tomorrow?</button>
+                            <button class="chip-btn" onclick="sendQuickPrompt('Will it rain tomorrow? Should I carry an umbrella?')">Rain &amp; umbrella?</button>
+                            <button class="chip-btn" onclick="sendQuickPrompt('Should I farm rice here?')">Crop suitability</button>
+                            <button class="chip-btn" onclick="sendQuickPrompt('Aviation weather briefing METAR and TAF')">Flight METAR/TAF</button>
+                            <button class="chip-btn" onclick="sendQuickPrompt('Any cyclone or severe weather warning active?')">Active alerts</button>
+                        </div>
+
+                        <!-- Voice Listening Indicator -->
+                        <div id="voice-status-indicator" class="voice-listening-bar" style="display:none;">
+                            <div class="sound-wave"><span></span><span></span><span></span><span></span></div>
+                            <span data-i18n="voice_listening">Listening to your voice... Speak your weather query</span>
+                        </div>
+
+                        <!-- Input bar -->
+                        <div class="chat-input-bar">
+                            <button class="btn-mic" id="btn-voice-mic" title="Voice Input (Speech-to-Text)">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                            </button>
+                            <input
+                                type="text"
+                                id="chat-query-input"
+                                class="chat-input"
+                                placeholder="Ask anything (e.g., 'Will it rain tomorrow?', 'Crop advisory for wheat')..."
+                                autocomplete="off"
+                                data-i18n-placeholder="chat_placeholder"
+                            />
+                            <button class="btn-send" id="btn-send-chat" onclick="handleChatSubmit()" title="Send query">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 3: FORECAST MODELS (NWP Multi-Model Comparison)
+                     ========================================================= -->
+                <section id="tab-nwp" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2 class="section-title-lg" data-i18n="model_consensus">Forecast Models &amp; NWP Ensemble</h2>
+                                <p class="section-subtitle">Comparing NOAA GFS, ECMWF IFS, DWD ICON, and Mesoscale WRF with divergence bands</p>
+                            </div>
+                            <div class="nwp-confidence-pill">
+                                <div class="nwp-conf-meta">
+                                    <span class="nwp-conf-label" data-i18n="confidence">Model Confidence</span>
+                                    <span class="nwp-conf-spread" id="nwp-spread-label">Spread: ±0.4°C</span>
+                                </div>
+                                <span class="nwp-conf-score" id="nwp-confidence-score">92%</span>
+                                <span class="nwp-badge" id="nwp-confidence-badge">High</span>
+                            </div>
+                        </div>
+
+                        <!-- 4 NWP Model Cards -->
+                        <div class="nwp-metrics-row">
+                            <div class="nwp-card" style="--model-accent:#60A5FA;">
+                                <div class="nwp-card-head">
+                                    <span class="nwp-card-title" style="color:#60A5FA;">NOAA GFS</span>
+                                    <span class="nwp-badge">13 km</span>
+                                </div>
+                                <div class="nwp-card-temp" id="nwp-gfs-temp">--°C</div>
+                                <div class="nwp-card-meta">
+                                    <span id="nwp-gfs-precip">24h Rain: -- mm</span>
+                                    <span>00/06/12/18Z</span>
+                                </div>
+                            </div>
+                            <div class="nwp-card" style="--model-accent:#22C55E;">
+                                <div class="nwp-card-head">
+                                    <span class="nwp-card-title" style="color:#22C55E;">ECMWF IFS</span>
+                                    <span class="nwp-badge">9 km</span>
+                                </div>
+                                <div class="nwp-card-temp" id="nwp-ecmwf-temp">--°C</div>
+                                <div class="nwp-card-meta">
+                                    <span id="nwp-ecmwf-precip">24h Rain: -- mm</span>
+                                    <span>00/12Z Benchmark</span>
+                                </div>
+                            </div>
+                            <div class="nwp-card" style="--model-accent:#F59E0B;">
+                                <div class="nwp-card-head">
+                                    <span class="nwp-card-title" style="color:#F59E0B;">DWD ICON</span>
+                                    <span class="nwp-badge">13 km</span>
+                                </div>
+                                <div class="nwp-card-temp" id="nwp-icon-temp">--°C</div>
+                                <div class="nwp-card-meta">
+                                    <span id="nwp-icon-precip">24h Rain: -- mm</span>
+                                    <span>Non-hydrostatic</span>
+                                </div>
+                            </div>
+                            <div class="nwp-card" style="--model-accent:#8B5CF6;">
+                                <div class="nwp-card-head">
+                                    <span class="nwp-card-title" style="color:#8B5CF6;">Mesoscale WRF</span>
+                                    <span class="nwp-badge">3 km</span>
+                                </div>
+                                <div class="nwp-card-temp" id="nwp-wrf-temp">--°C</div>
+                                <div class="nwp-card-meta">
+                                    <span id="nwp-wrf-precip">24h Rain: -- mm</span>
+                                    <span>Boundary Layer</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metric Mode Switcher (Temperature Divergence vs Precipitation) -->
+                        <div class="nwp-chart-toolbar">
+                            <span class="section-subtitle">24-Hour Model Divergence &amp; Ensemble Envelope</span>
+                            <div class="segmented-control">
+                                <button class="seg-btn active" data-nwp-mode="temp" onclick="switchNWPChartMode('temp')">Temperature (°C)</button>
+                                <button class="seg-btn" data-nwp-mode="precip" onclick="switchNWPChartMode('precip')">Precipitation (mm)</button>
+                            </div>
+                        </div>
+
+                        <div class="chart-wrap-nwp">
+                            <canvas id="nwpChart"></canvas>
+                        </div>
+
+                        <div class="synoptic-box">
+                            <span class="synoptic-label">SYNOPTIC DIVERGENCE ANALYSIS</span>
+                            <p id="nwp-synoptic-text">Calculating model ensemble divergence...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 4: ALERTS & WARNINGS
+                     ========================================================= -->
+                <section id="tab-alerts" class="tab-pane">
+                    <div class="section-page-header">
                         <div>
-                            <h2 style="font-size:22px;font-weight:800;">Numerical Weather Prediction (NWP) Ensemble</h2>
-                            <p style="font-size:13px;color:#94a3b8;">Multi-model consensus comparing NOAA GFS, ECMWF IFS, DWD ICON, and regional mesoscale WRF.</p>
+                            <h2 class="section-title-lg">Alerts &amp; Early Warnings</h2>
+                            <p class="section-subtitle">IMD 4-Stage Warning System (Red / Orange / Yellow / Green) &amp; CAP Dissemination</p>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span style="font-size:13px;color:#94a3b8;" data-i18n="confidence">Confidence Score:</span>
-                            <span style="font-size:20px;font-weight:800;color:#38bdf8;" id="nwp-confidence-score">92%</span>
-                            <span class="nwp-badge" id="nwp-confidence-badge" style="background:#22c55e22;color:#22c55e;">High Consensus</span>
-                        </div>
-                    </div>
-
-                    <!-- 4 NWP Model Summary Cards -->
-                    <div class="nwp-metrics-row">
-                        <div class="nwp-card" style="border-top:3px solid #38bdf8;">
-                            <div class="nwp-card-title" style="color:#38bdf8;">NOAA GFS</div>
-                            <span class="nwp-badge">Global 13 km</span>
-                            <div style="font-size:24px;font-weight:800;margin:8px 0;" id="nwp-gfs-temp">--°C</div>
-                            <p style="font-size:11.5px;color:#94a3b8;">Cycle: 00Z / 06Z / 12Z / 18Z</p>
-                        </div>
-                        <div class="nwp-card" style="border-top:3px solid #10b981;">
-                            <div class="nwp-card-title" style="color:#10b981;">ECMWF IFS</div>
-                            <span class="nwp-badge">High-Res 9 km</span>
-                            <div style="font-size:24px;font-weight:800;margin:8px 0;" id="nwp-ecmwf-temp">--°C</div>
-                            <p style="font-size:11.5px;color:#94a3b8;">World Benchmark Model</p>
-                        </div>
-                        <div class="nwp-card" style="border-top:3px solid #f59e0b;">
-                            <div class="nwp-card-title" style="color:#f59e0b;">DWD ICON</div>
-                            <span class="nwp-badge">Icosahedral 13 km</span>
-                            <div style="font-size:24px;font-weight:800;margin:8px 0;" id="nwp-icon-temp">--°C</div>
-                            <p style="font-size:11.5px;color:#94a3b8;">Non-hydrostatic Dynamics</p>
-                        </div>
-                        <div class="nwp-card" style="border-top:3px solid #ec4899;">
-                            <div class="nwp-card-title" style="color:#ec4899;">Mesoscale WRF</div>
-                            <span class="nwp-badge">Downscaled 3 km</span>
-                            <div style="font-size:24px;font-weight:800;margin:8px 0;" id="nwp-wrf-temp">--°C</div>
-                            <p style="font-size:11.5px;color:#94a3b8;">Boundary Layer Physics</p>
+                        <div class="alert-legend-pills">
+                            <span class="legend-pill red">RED · Take Action</span>
+                            <span class="legend-pill orange">ORANGE · Be Prepared</span>
+                            <span class="legend-pill yellow">YELLOW · Be Updated</span>
+                            <span class="legend-pill green">GREEN · Normal</span>
                         </div>
                     </div>
 
-                    <!-- NWP Multi-line Comparison Chart -->
-                    <div style="height:320px;position:relative;margin-bottom:16px;">
-                        <canvas id="nwpChart"></canvas>
-                    </div>
-
-                    <div style="padding:14px;background:rgba(15,23,42,0.6);border-radius:10px;border:1px solid rgba(255,255,255,0.06);font-size:13.5px;color:#cbd5e1;">
-                        <b>Meteorological Synoptic Analysis:</b> <span id="nwp-synoptic-text">Calculating model ensemble divergence...</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 4: DISASTER ALERTS & EARLY WARNING -->
-            <section id="tab-alerts" class="tab-pane">
-                <div style="margin-bottom:20px;">
-                    <h2 style="font-size:22px;font-weight:800;">Emergency Weather Alerts & Early Warning Feed</h2>
-                    <p style="font-size:13px;color:#94a3b8;">Standard Common Alerting Protocol (CAP) and IMD 4-Stage Warning System (Red / Orange / Yellow).</p>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;">
-                    <div>
-                        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Active Local Alerts (<span class="display-current-city">New Delhi</span>)</h3>
-                        <div id="local-alerts-container">
-                            <!-- Populated dynamically -->
+                    <div class="alerts-grid">
+                        <div class="glass-card">
+                            <div class="card-header-compact">
+                                <h3 class="section-title">Active District / Station Alerts (<span class="display-current-city">New Delhi</span>)</h3>
+                                <span class="source-chip">Source: IMD / CAP Feed</span>
+                            </div>
+                            <div id="local-alerts-container" class="alerts-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="card-header-compact">
+                                <h3 class="section-title">National Weather Bulletins</h3>
+                                <span class="source-chip">Live · NDMA SACHET &amp; IMD</span>
+                            </div>
+                            <div id="national-alerts-container" class="alerts-list">
+                                <!-- Populated dynamically -->
+                            </div>
                         </div>
                     </div>
-                    <div>
-                        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">National Weather Bulletins & Feeds</h3>
-                        <div id="national-alerts-container">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- TAB 5: SECTOR DECISION SUPPORT -->
-            <section id="tab-advisory" class="tab-pane">
-                <div style="margin-bottom:20px;">
-                    <h2 style="font-size:22px;font-weight:800;">Specialized Sector Decision Support System</h2>
-                    <p style="font-size:13px;color:#94a3b8;">Tailored agronomic advisories, aviation briefings, maritime sea states, and smart city flood risk.</p>
-                </div>
-
-                <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-                    <button class="tab-btn sector-pill active" data-sector="agriculture" onclick="loadSectorAdvisory('agriculture')">
-                        🌾 <span data-i18n="agri_advisory">Agriculture & Farmers</span>
-                    </button>
-                    <button class="tab-btn sector-pill" data-sector="aviation" onclick="loadSectorAdvisory('aviation')">
-                        ✈️ <span data-i18n="aviation_briefing">Aviation (METAR/TAF)</span>
-                    </button>
-                    <button class="tab-btn sector-pill" data-sector="marine" onclick="loadSectorAdvisory('marine')">
-                        🚢 <span data-i18n="marine_advisory">Marine & Coastal</span>
-                    </button>
-                    <button class="tab-btn sector-pill" data-sector="urban" onclick="loadSectorAdvisory('urban')">
-                        🏙️ <span data-i18n="urban_advisory">Smart Cities & Floods</span>
-                    </button>
-                </div>
-
-                <div id="advisory-detail-container">
-                    <!-- Populated dynamically by advisories.js -->
-                </div>
-            </section>
-
-            <!-- TAB 6: RADAR & SATELLITE GIS MAP -->
-            <section id="tab-radar" class="tab-pane">
-                <div class="glass-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <!-- =========================================================
+                     VIEW 5: SECTOR INTELLIGENCE (Future Scope)
+                     ========================================================= -->
+                <section id="tab-advisory" class="tab-pane">
+                    <div class="section-page-header">
                         <div>
-                            <h2 style="font-size:20px;font-weight:800;">Live Precipitation Radar & GIS Overlay</h2>
-                            <p style="font-size:13px;color:#94a3b8;">High-resolution Doppler radar imagery from RainViewer and OpenStreetMap.</p>
-                        </div>
-                        <div id="radar-time-label" style="font-size:13px;font-weight:600;color:#38bdf8;">
-                            Radar Frame: Live
+                            <h2 class="section-title-lg" data-i18n="tab_advisory">Sector Intelligence</h2>
                         </div>
                     </div>
 
-                    <div id="radar-map"></div>
+                    <div class="glass-card" style="display:flex;align-items:center;justify-content:center;min-height:240px;">
+                        <span style="font-size:16px;font-weight:600;color:var(--text-muted);letter-spacing:0.3px;">Future Scope</span>
+                    </div>
+                </section>
 
-                    <div class="radar-controls">
-                        <button class="btn-icon" id="btn-radar-play" onclick="toggleRadarAnimation()">
-                            ▶ Play Animation
-                        </button>
-                        <div style="font-size:12px;color:#94a3b8;">
-                            Blue/Green: Light Rain | Yellow: Moderate | Red/Purple: Severe Downpour
+                <!-- =========================================================
+                     VIEW 6: WEATHER MAPS (Map-first GIS Radar & Wind)
+                     ========================================================= -->
+                <section id="tab-radar" class="tab-pane">
+                    <div class="map-workspace glass-card">
+                        <!-- Interactive Full-View Leaflet Map -->
+                        <div id="radar-map"></div>
+
+                        <!-- Floating Top-Left HUD: Title & Layer Switches -->
+                        <div class="map-hud-top-left">
+                            <div class="map-hud-badge">
+                                <span class="live-dot"></span>
+                                <span class="display-current-city">New Delhi</span>
+                                <span id="radar-time-label" class="map-frame-time">Radar: Live</span>
+                            </div>
+                            <div class="map-layer-pills">
+                                <button class="layer-pill active" id="layer-btn-rain" onclick="toggleMapLayer('rain')">
+                                    Precipitation
+                                </button>
+                                <button class="layer-pill active" id="layer-btn-wind" onclick="toggleMapLayer('wind')">
+                                    Wind Vector
+                                </button>
+                                <button class="layer-pill active" id="layer-btn-alerts" onclick="toggleMapLayer('alerts')">
+                                    Alert Zone
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Floating Top-Right HUD: Live Wind & Alert Readout -->
+                        <div class="map-hud-top-right" id="map-wind-hud">
+                            <div class="wind-compass-mini">
+                                <div class="compass-arrow" id="map-wind-arrow">↑</div>
+                            </div>
+                            <div>
+                                <div class="hud-label">SURFACE WIND</div>
+                                <div class="hud-val" id="map-wind-speed">-- km/h</div>
+                                <div class="hud-sub" id="map-alert-status">No active alerts</div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Bottom HUD: Timeline Scrubber & Legend -->
+                        <div class="map-hud-bottom">
+                            <button class="btn-primary-glow btn-radar-play" id="btn-radar-play" onclick="toggleRadarAnimation()">
+                                ▶ Play Radar
+                            </button>
+                            <div class="radar-timeline-track" id="radar-timeline-dots">
+                                <!-- Frame indicators injected by map.js -->
+                            </div>
+                            <div class="radar-intensity-legend">
+                                <span>Light</span>
+                                <span class="legend-gradient-bar"></span>
+                                <span>Severe</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- TAB 7: CLIMATE TRENDS & HISTORICAL ANALYSIS -->
-            <section id="tab-climate" class="tab-pane">
-                <div class="glass-card">
-                    <div style="margin-bottom:18px;">
-                        <h2 style="font-size:20px;font-weight:800;">Climate Trends & Historical Reanalysis (1995 - 2024)</h2>
-                        <p style="font-size:13px;color:#94a3b8;">Long-term decadal temperature shifts and precipitation anomalies for climate researchers.</p>
-                    </div>
-
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;margin-bottom:20px;">
-                        <div class="metric-box">
-                            <span class="metric-box-title">🌡️ Decadal Warming Rate</span>
-                            <span class="metric-box-val" id="climate-warming-rate">+0.22°C / decade</span>
-                            <span class="metric-box-sub">South Asia Regional Mean</span>
+                <!-- =========================================================
+                     VIEW 7: CLIMATE ANALYTICS
+                     ========================================================= -->
+                <section id="tab-climate" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2 class="section-title-lg">Climate Analytics &amp; Reanalysis (1995–2026)</h2>
+                                <p class="section-subtitle">Official Copernicus ERA5 temperature anomalies, warming velocity, and extreme heat days</p>
+                            </div>
+                            <span class="source-chip">ERA5 · WMO 1991–2020 Baseline</span>
                         </div>
-                        <div class="metric-box">
-                            <span class="metric-box-title">📈 Net Anomaly Since 1995</span>
-                            <span class="metric-box-val" id="climate-net-warming">+1.29°C</span>
-                            <span class="metric-box-sub">WMO Baseline 1991-2020</span>
+
+                        <div class="climate-stats-grid">
+                            <div class="metric-box">
+                                <span class="metric-box-title">Decadal Warming Rate</span>
+                                <span class="metric-box-val" id="climate-warming-rate">--°C / decade</span>
+                                <span class="metric-box-sub">1995–2026 OLS Trend</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-box-title">2026 Anomaly vs Baseline</span>
+                                <span class="metric-box-val" id="climate-net-warming">--°C</span>
+                                <span class="metric-box-sub" id="climate-baseline-sub">WMO 1991–2020 Reference</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-box-title">Extreme Heat Days (&gt;40°C)</span>
+                                <span class="metric-box-val" id="climate-heat-days">--</span>
+                                <span class="metric-box-sub" id="climate-heat-sub">1995 vs 2026 Observed</span>
+                            </div>
+                        </div>
+
+                        <div class="chart-wrap-climate">
+                            <canvas id="climateChart"></canvas>
+                        </div>
+
+                        <div class="synoptic-box">
+                            <span class="synoptic-label">SCIENTIFIC FINDINGS</span>
+                            <ul id="climate-insights-list" class="climate-insights-list">
+                                <!-- Populated dynamically -->
+                            </ul>
                         </div>
                     </div>
+                </section>
 
-                    <div style="height:280px;position:relative;margin-bottom:20px;">
-                        <canvas id="climateChart"></canvas>
-                    </div>
-
-                    <div style="padding:16px;background:rgba(15,23,42,0.6);border-radius:10px;border:1px solid rgba(255,255,255,0.06);">
-                        <h4 style="font-size:15px;font-weight:700;margin-bottom:10px;">Scientific Research Findings:</h4>
-                        <ul id="climate-insights-list" style="padding-left:20px;font-size:13.5px;color:#cbd5e1;line-height:1.6;">
-                            <!-- Populated dynamically -->
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+            </main>
+        </div>
     </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <button class="mobile-nav-item tab-btn active" data-tab="dashboard">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="2"/><rect width="7" height="5" x="14" y="3" rx="2"/><rect width="7" height="9" x="14" y="12" rx="2"/><rect width="7" height="5" x="3" y="16" rx="2"/></svg>
+            <span>Overview</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="chat">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>AI</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="radar">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+            <span>Maps</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="nwp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Models</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="alerts">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>Alerts</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="advisory">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+            <span>Sectors</span>
+        </button>
+        <button class="mobile-nav-item tab-btn" data-tab="climate">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            <span>Climate</span>
+        </button>
+    </nav>
 
     <!-- Mobile Access Modal -->
     <div id="phone-modal" class="modal-overlay">
         <div class="modal-content" style="text-align:center;">
-            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">📱 Open WeatherGPT on Your Phone</h3>
-            <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">Open WeatherGPT on Your Phone</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">
                 Ensure your phone is connected to the <b>same Wi-Fi</b> (or your computer's Hotspot).
             </p>
-
-            <div id="qr-code-container" style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin-bottom:16px;">
+            <div id="qr-code-container" style="background:#fff;padding:12px;border-radius:14px;display:inline-block;margin-bottom:16px;">
                 <img id="phone-qr-img" src="" alt="QR Code" style="width:190px;height:190px;display:block;" />
             </div>
-
-            <div style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.1);padding:10px 14px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-                <span id="phone-url-display" style="font-family:monospace;font-size:14px;color:#38bdf8;font-weight:600;">http://10.72.55.222:8000</span>
-                <button class="btn-tts" onclick="copyPhoneUrl()" style="color:#fff;background:rgba(56,189,248,0.25);">📋 Copy</button>
+            <div class="modal-url-box">
+                <span id="phone-url-display">http://10.72.55.222:8000</span>
+                <button class="btn-tts" onclick="copyPhoneUrl()">Copy</button>
             </div>
-
-            <button class="btn-locate" id="btn-close-phone" style="width:100%;justify-content:center;padding:10px;">Done</button>
+            <button class="btn-locate" id="btn-close-phone" style="width:100%;justify-content:center;padding:11px;">Done</button>
         </div>
     </div>
 
     <!-- Settings Modal -->
     <div id="settings-modal" class="modal-overlay">
         <div class="modal-content">
-            <h3 style="font-size:18px;font-weight:700;margin-bottom:14px;" data-i18n="settings">Platform Settings</h3>
-            <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">
-                WeatherGPT works out of the box with the built-in Meteorological Intelligence Engine. You can optionally add a Gemini API key for open-ended conversational generation.
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:10px;" data-i18n="settings">Platform Settings</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
+                WeatherGPT works out of the box with the built-in Meteorological Intelligence Engine. Optionally add a Gemini API key for open-ended conversational generation.
             </p>
-
             <div style="margin-bottom:18px;">
-                <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#cbd5e1;" data-i18n="gemini_key_prompt">
+                <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:var(--text-muted);" data-i18n="gemini_key_prompt">
                     Gemini API Key (Optional)
                 </label>
-                <input 
-                    type="password" 
-                    id="gemini-api-key-input" 
-                    class="chat-input" 
-                    style="width:100%;" 
-                    placeholder="AIzaSy..." 
+                <input
+                    type="password"
+                    id="gemini-api-key-input"
+                    class="chat-input"
+                    style="width:100%;"
+                    placeholder="AIzaSy..."
                 />
             </div>
-
             <div style="display:flex;justify-content:flex-end;gap:10px;">
                 <button class="btn-icon" id="btn-close-settings">Cancel</button>
-                <button class="btn-locate" id="btn-save-settings" style="padding:8px 16px;" data-i18n="save">Save</button>
+                <button class="btn-locate" id="btn-save-settings" style="padding:9px 18px;" data-i18n="save">Save</button>
             </div>
         </div>
     </div>

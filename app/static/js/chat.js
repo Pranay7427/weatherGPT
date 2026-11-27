@@ -1,7 +1,7 @@
 // Conversational WeatherGPT AI Agent UI Logic
 const defaultWelcomeMessage = {
     sender: "agent",
-    text: "Namaste! I am **WeatherGPT**, your meteorological intelligence AI assistant. Ask me about live weather, 7-day forecasts, crop advisories for farmers, aviation METAR/TAF briefings, marine safety, or extreme disaster warnings.",
+    text: "Namaste! I am **WeatherGPT**, your meteorological intelligence assistant. Ask me about live weather, 24-hour rain risk, crop advisories, aviation METAR/TAF briefings, marine safety, or disaster alerts.",
     source: "WeatherGPT Core",
     lang: "en"
 };
@@ -18,6 +18,11 @@ function initChatUI() {
             }
         });
     }
+}
+
+function clearChatHistory() {
+    chatMessages = [defaultWelcomeMessage];
+    renderChatMessages();
 }
 
 function renderChatMessages() {
@@ -48,13 +53,32 @@ function renderChatMessages() {
 
 function formatMarkdown(text) {
     if (!text) return "";
-    let html = text
+    return text
         .replace(/\n\n/g, "<br><br>")
         .replace(/\n/g, "<br>")
         .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
         .replace(/\*(.*?)\*/g, "<i>$1</i>")
-        .replace(/`(.*?)`/g, "<code style='background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;'>$1</code>");
-    return html;
+        .replace(/`(.*?)`/g, "<code style='background:rgba(96,165,250,0.15);padding:2px 6px;border-radius:4px;'>$1</code>");
+}
+
+async function queryWeatherGPTApi(query) {
+    const state = window.weatherAppState || { lat: 28.6139, lon: 77.2090, cityName: "New Delhi", lang: "en" };
+    const savedApiKey = localStorage.getItem("weathergpt_gemini_key") || "";
+
+    const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: query,
+            latitude: state.lat,
+            longitude: state.lon,
+            location_name: state.cityName,
+            language: state.lang,
+            gemini_api_key: savedApiKey
+        })
+    });
+    if (!resp.ok) throw new Error("Chat response failed");
+    return await resp.json();
 }
 
 async function handleChatSubmit() {
@@ -63,12 +87,10 @@ async function handleChatSubmit() {
     const query = input.value.trim();
     if (!query) return;
 
-    // Append user message
     chatMessages.push({ sender: "user", text: query });
     input.value = "";
     renderChatMessages();
 
-    // Show typing placeholder
     const typingId = "typing-" + Date.now();
     const container = document.getElementById("chat-messages-container");
     if (container) {
@@ -76,51 +98,33 @@ async function handleChatSubmit() {
         typingEl.id = typingId;
         typingEl.className = "chat-bubble agent";
         typingEl.innerHTML = `
-            <div style="display:flex;align-items:center;gap:6px;color:#94a3b8;font-size:13px;">
+            <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:13px;">
                 <span class="sound-wave"><span></span><span></span><span></span></span>
-                Analyzing meteorological models & intent...
+                Analyzing forecast models &amp; station telemetry...
             </div>
         `;
         container.appendChild(typingEl);
         container.scrollTop = container.scrollHeight;
     }
 
-    const state = window.weatherAppState || { lat: 28.6139, lon: 77.2090, cityName: "New Delhi", lang: "en" };
-    const savedApiKey = localStorage.getItem("weathergpt_gemini_key") || "";
+    const state = window.weatherAppState || { lang: "en" };
 
     try {
-        const resp = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                query: query,
-                latitude: state.lat,
-                longitude: state.lon,
-                location_name: state.cityName,
-                language: state.lang,
-                gemini_api_key: savedApiKey
-            })
-        });
+        const data = await queryWeatherGPTApi(query);
 
         const typingEl = document.getElementById(typingId);
         if (typingEl) typingEl.remove();
 
-        if (resp.ok) {
-            const data = await resp.json();
-            chatMessages.push({
-                sender: "agent",
-                text: data.text,
-                source: data.source || "WeatherGPT Core",
-                lang: data.language || state.lang
-            });
-            renderChatMessages();
+        chatMessages.push({
+            sender: "agent",
+            text: data.text,
+            source: data.source || "WeatherGPT Core",
+            lang: data.language || state.lang
+        });
+        renderChatMessages();
 
-            // Auto speak if user used mic
-            if (window.voiceAssistant && window.voiceAssistant.isListening) {
-                window.voiceAssistant.speak(data.text, data.language || state.lang);
-            }
-        } else {
-            throw new Error("Chat response failed");
+        if (window.voiceAssistant && window.voiceAssistant.isListening) {
+            window.voiceAssistant.speak(data.text, data.language || state.lang);
         }
     } catch (e) {
         console.error("Chat error:", e);
@@ -129,7 +133,7 @@ async function handleChatSubmit() {
 
         chatMessages.push({
             sender: "agent",
-            text: "⚠️ An error occurred while retrieving meteorological insights. Please check connection and try again.",
+            text: "⚠️ Unable to retrieve meteorological insights right now. Please check your connection and try again.",
             source: "System Error"
         });
         renderChatMessages();
@@ -152,6 +156,9 @@ function speakMessage(idx) {
 }
 
 window.initChatUI = initChatUI;
+window.clearChatHistory = clearChatHistory;
 window.handleChatSubmit = handleChatSubmit;
 window.sendQuickPrompt = sendQuickPrompt;
 window.speakMessage = speakMessage;
+window.queryWeatherGPTApi = queryWeatherGPTApi;
+window.formatMarkdown = formatMarkdown;

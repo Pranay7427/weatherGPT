@@ -4,8 +4,8 @@
   "description": "Conversational AI for Weather Forecasting, Early Warnings & Climate Intelligence",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f1d",
-  "theme_color": "#0284c7",
+  "background_color": "#080F1C",
+  "theme_color": "#080F1C",
   "orientation": "portrait-primary",
   "icons": [
     {

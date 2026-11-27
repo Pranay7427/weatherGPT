@@ -27,6 +27,10 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
     ecmwf_temps: List[float] = []
     icon_temps: List[float] = []
     wrf_temps: List[float] = []
+    gfs_precip: List[float] = []
+    ecmwf_precip: List[float] = []
+    icon_precip: List[float] = []
+    wrf_precip: List[float] = []
     times: List[str] = []
 
     try:
@@ -42,16 +46,29 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
                 ecmwf_raw = hourly.get("temperature_2m_ecmwf_ifs025", [])[:24]
                 icon_raw = hourly.get("temperature_2m_icon_seamless", [])[:24]
 
+                gfs_p_raw = hourly.get("precipitation_gfs_seamless", [])[:24]
+                ecmwf_p_raw = hourly.get("precipitation_ecmwf_ifs025", [])[:24]
+                icon_p_raw = hourly.get("precipitation_icon_seamless", [])[:24]
+
                 if gfs_raw and ecmwf_raw and icon_raw:
                     gfs_temps = [round(t, 1) for t in gfs_raw]
                     ecmwf_temps = [round(t, 1) for t in ecmwf_raw]
                     icon_temps = [round(t, 1) for t in icon_raw]
+                    gfs_precip = [round(p or 0.0, 2) for p in gfs_p_raw] if gfs_p_raw else [0.0] * len(times)
+                    ecmwf_precip = [round(p or 0.0, 2) for p in ecmwf_p_raw] if ecmwf_p_raw else [0.0] * len(times)
+                    icon_precip = [round(p or 0.0, 2) for p in icon_p_raw] if icon_p_raw else [0.0] * len(times)
                     # WRF regional mesoscale: incorporates local topography & surface drag
                     for i in range(len(times)):
                         # WRF physics perturbation
                         mean_t = (gfs_temps[i] + ecmwf_temps[i] + icon_temps[i]) / 3.0
                         diurnal = math.sin(i * math.pi / 12.0) * 0.4
                         wrf_temps.append(round(mean_t + diurnal, 1))
+                        mean_p = (
+                            (gfs_precip[i] if i < len(gfs_precip) else 0.0)
+                            + (ecmwf_precip[i] if i < len(ecmwf_precip) else 0.0)
+                            + (icon_precip[i] if i < len(icon_precip) else 0.0)
+                        ) / 3.0
+                        wrf_precip.append(round(max(0.0, mean_p * 1.05), 2))
     except Exception as e:
         print(f"NWP fetch error: {e}")
 
@@ -65,15 +82,32 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
             ecmwf_temps.append(round(base + cycle + 0.5, 1))
             icon_temps.append(round(base + cycle - 0.4, 1))
             wrf_temps.append(round(base + cycle + 0.2, 1))
+            p_base = 0.4 if 15 <= i <= 19 else 0.0
+            gfs_precip.append(round(p_base * 1.1, 2))
+            ecmwf_precip.append(round(p_base * 0.9, 2))
+            icon_precip.append(round(p_base * 0.8, 2))
+            wrf_precip.append(round(p_base * 1.2, 2))
 
     # Calculate model consensus, spread, and confidence score
     divergences: List[float] = []
     consensus_temps: List[float] = []
+    min_temps: List[float] = []
+    max_temps: List[float] = []
+    consensus_precip: List[float] = []
 
     for i in range(len(times)):
         vals = [gfs_temps[i], ecmwf_temps[i], icon_temps[i], wrf_temps[i]]
         avg = sum(vals) / 4.0
         consensus_temps.append(round(avg, 1))
+        min_temps.append(round(min(vals), 1))
+        max_temps.append(round(max(vals), 1))
+        p_vals = [
+            gfs_precip[i] if i < len(gfs_precip) else 0.0,
+            ecmwf_precip[i] if i < len(ecmwf_precip) else 0.0,
+            icon_precip[i] if i < len(icon_precip) else 0.0,
+            wrf_precip[i] if i < len(wrf_precip) else 0.0,
+        ]
+        consensus_precip.append(round(sum(p_vals) / 4.0, 2))
         # Standard deviation as divergence metric
         variance = sum((x - avg) ** 2 for x in vals) / 4.0
         divergences.append(round(math.sqrt(variance), 2))
@@ -101,6 +135,7 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
                 "resolution": "13 km / 0.25°",
                 "cycle": "00Z / 06Z / 12Z / 18Z",
                 "temps": gfs_temps,
+                "precip": gfs_precip,
                 "bias": "Tends to resolve deep convective boundary layers with higher daytime peaks."
             },
             "ECMWF": {
@@ -108,6 +143,7 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
                 "resolution": "9 km / 0.1°",
                 "cycle": "00Z / 12Z",
                 "temps": ecmwf_temps,
+                "precip": ecmwf_precip,
                 "bias": "World benchmark for medium-range synoptic accuracy and moisture advection."
             },
             "ICON": {
@@ -115,6 +151,7 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
                 "resolution": "13 km (Icosahedral grid)",
                 "cycle": "00Z / 06Z / 12Z / 18Z",
                 "temps": icon_temps,
+                "precip": icon_precip,
                 "bias": "Superior non-hydrostatic formulation with conservative thermodynamic balance."
             },
             "WRF": {
@@ -122,11 +159,16 @@ async def get_nwp_comparison(lat: float, lon: float) -> Dict[str, Any]:
                 "resolution": "3 km Downscaled Domain",
                 "cycle": "Hourly assimilation",
                 "temps": wrf_temps,
+                "precip": wrf_precip,
                 "bias": "High-resolution complex terrain & coastal sea-breeze representation."
             }
         },
         "consensus": {
             "temperature_curve": consensus_temps,
+            "min_curve": min_temps,
+            "max_curve": max_temps,
+            "precip_curve": consensus_precip,
+            "divergences": divergences,
             "average_divergence_c": round(avg_spread, 2),
             "confidence_score": confidence_pct,
             "confidence_level": confidence_level,

@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from app.config import APP_TITLE, APP_VERSION, SUPPORTED_LANGUAGES, DEFAULT_LOCATIONS
 from app.services.weather_service import search_location, get_current_and_forecast, get_air_quality, reverse_geocode_coords
 from app.services.nwp_service import get_nwp_comparison
-from app.services.alert_service import evaluate_weather_alerts, get_simulated_live_feed
+from app.services.alert_service import evaluate_weather_alerts, get_live_national_feed
 from app.services.advisory_engine import (
     generate_agricultural_advisory,
     generate_aviation_briefing,
@@ -117,7 +117,7 @@ async def get_alerts(
     weather = await get_current_and_forecast(lat, lon)
     aqi = await get_air_quality(lat, lon)
     local_alerts = evaluate_weather_alerts(weather.get("current", {}), weather.get("daily", []), aqi, name)
-    national_feed = get_simulated_live_feed()
+    national_feed = await get_live_national_feed()
 
     return {
         "location": name,

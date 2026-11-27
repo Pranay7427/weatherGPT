@@ -1,5 +1,5 @@
 // WeatherGPT Service Worker for PWA Installation & Caching
-const CACHE_NAME = 'weathergpt-v2.0';
+const CACHE_NAME = 'weathergpt-v3.2';
 const STATIC_ASSETS = [
   '/',
   '/static/css/style.css',
