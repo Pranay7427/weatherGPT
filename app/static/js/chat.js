@@ -108,6 +108,10 @@ async function handleChatSubmit() {
     }
 
     const state = window.weatherAppState || { lang: "en" };
+    const shouldAutoSpeak = Boolean(window.voiceAssistant && window.voiceAssistant.lastQueryWasVoice);
+    if (window.voiceAssistant) {
+        window.voiceAssistant.lastQueryWasVoice = false;
+    }
 
     try {
         const data = await queryWeatherGPTApi(query);
@@ -123,7 +127,7 @@ async function handleChatSubmit() {
         });
         renderChatMessages();
 
-        if (window.voiceAssistant && window.voiceAssistant.isListening) {
+        if (shouldAutoSpeak && window.voiceAssistant) {
             window.voiceAssistant.speak(data.text, data.language || state.lang);
         }
     } catch (e) {

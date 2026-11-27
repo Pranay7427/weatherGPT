@@ -1564,12 +1564,61 @@ body.weather-snow {
 }
 
 .voice-listening-bar {
-    padding: 8px 22px;
+    padding: 9px 22px;
     background: rgba(239, 68, 68, 0.16);
+    border-top: 1px solid var(--border-glass);
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     font-size: 13px;
     color: #FCA5A5;
+}
+
+.voice-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.voice-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-voice-ctrl {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    font-family: var(--font-main);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-voice-ctrl:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-voice-ctrl.primary {
+    background: linear-gradient(135deg, var(--primary-strong), var(--primary));
+    border-color: transparent;
+    color: #fff;
+}
+
+.btn-voice-ctrl.primary:hover {
+    box-shadow: 0 0 14px var(--primary-glow);
+}
+
+.sound-wave.paused span {
+    animation: none;
+    height: 5px;
+    opacity: 0.45;
 }
 
 .chat-input-bar {

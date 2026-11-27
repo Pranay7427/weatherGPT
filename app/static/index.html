@@ -426,7 +426,12 @@
                                     </div>
                                 </div>
                             </div>
-                            <button class="btn-ghost-sm" onclick="clearChatHistory()">New Chat</button>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <select id="mic-device-select" title="Select Microphone (Headphone / Built-in)" style="background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border-glass);border-radius:8px;padding:5px 8px;font-size:11.5px;max-width:190px;outline:none;">
+                                    <option value="">Mic: System Default</option>
+                                </select>
+                                <button class="btn-ghost-sm" onclick="clearChatHistory()">New Chat</button>
+                            </div>
                         </div>
 
                         <div class="chat-messages" id="chat-messages-container">
@@ -442,10 +447,20 @@
                             <button class="chip-btn" onclick="sendQuickPrompt('Any cyclone or severe weather warning active?')">Active alerts</button>
                         </div>
 
-                        <!-- Voice Listening Indicator -->
+                        <!-- Voice Listening Indicator with Pause & Submit Controls -->
                         <div id="voice-status-indicator" class="voice-listening-bar" style="display:none;">
-                            <div class="sound-wave"><span></span><span></span><span></span><span></span></div>
-                            <span data-i18n="voice_listening">Listening to your voice... Speak your weather query</span>
+                            <div class="voice-bar-left">
+                                <div class="sound-wave" id="voice-sound-wave"><span></span><span></span><span></span><span></span></div>
+                                <span id="voice-status-text" data-i18n="voice_listening">Listening to your voice... Speak your weather query</span>
+                            </div>
+                            <div class="voice-bar-actions" id="voice-bar-actions">
+                                <button type="button" class="btn-voice-ctrl" id="btn-voice-pause" onclick="window.voiceAssistant.togglePause()" title="Pause / Resume Voice Input">
+                                    ⏸ Pause
+                                </button>
+                                <button type="button" class="btn-voice-ctrl primary" id="btn-voice-submit" onclick="window.voiceAssistant.submitVoiceNow()" title="Submit Voice Query">
+                                    ➤ Submit
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Input bar -->
