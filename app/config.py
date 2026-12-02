@@ -14,7 +14,7 @@ HISTORICAL_API = "https://archive-api.open-meteo.com/v1/archive"
 
 # Gemini API configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # In-memory cache TTL (seconds)
 CACHE_TTL = 300  # 5 minutes

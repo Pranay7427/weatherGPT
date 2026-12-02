@@ -31,7 +31,13 @@ async def generate_conversational_response(
 
     # If Gemini API key is present, attempt live grounded generation
     if active_key and active_key.strip():
-        models_to_try = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest", DEFAULT_GEMINI_MODEL]
+        models_to_try = list(dict.fromkeys([
+            DEFAULT_GEMINI_MODEL,
+            "gemini-3.5-flash-lite",
+            "gemini-3.1-flash-lite",
+            "gemini-3.6-flash",
+            "gemini-3.5-flash",
+        ]))
         last_error = None
         last_status = None
 
@@ -75,7 +81,7 @@ async def generate_conversational_response(
                 }
             }
 
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=8.0) as client:
                 for model_name in models_to_try:
                     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={active_key}"
                     resp = await client.post(url, json=payload)
@@ -83,7 +89,11 @@ async def generate_conversational_response(
                         data = resp.json()
                         candidates = data.get("candidates", [])
                         if candidates:
-                            text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                            parts = candidates[0].get("content", {}).get("parts", [])
+                            text = "".join(
+                                p.get("text", "") for p in parts
+                                if not p.get("thought") and p.get("text")
+                            ).strip()
                             if text:
                                 return {
                                     "source": f"Google {model_name} (Cloud AI Grounded)",
